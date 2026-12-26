@@ -1,0 +1,13 @@
+{
+  "name": "gawipro-ai-backup-functions",
+  "description": "Server-side Gemini backup proxy secured by Firebase App Check and Secret Manager",
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  }
+}
