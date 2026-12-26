@@ -1,0 +1,48 @@
+name: Publish GawiPro Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apk-distribution/GawiPro.apk"
+      - "apk-distribution/GawiPro.apk.sha256"
+      - ".github/workflows/publish-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate APK and SHA-256 checksum
+        run: |
+          test -s apk-distribution/GawiPro.apk
+          test -s apk-distribution/GawiPro.apk.sha256
+          (cd apk-distribution && sha256sum -c GawiPro.apk.sha256)
+          unzip -tq apk-distribution/GawiPro.apk
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="gawipro-apk-${{ github.run_number }}-${{ github.run_attempt }}"
+          SHA256=$(cut -d' ' -f1 apk-distribution/GawiPro.apk.sha256)
+          SIZE_BYTES=$(stat -c%s apk-distribution/GawiPro.apk)
+          gh release create "$TAG" \
+            apk-distribution/GawiPro.apk \
+            apk-distribution/GawiPro.apk.sha256 \
+            --title "GawiPro v1.0 (Android APK)" \
+            --notes "GawiPro Android APK (com.aistudio.applet.jluphz, v1.0, minSdk 24 / Android 7.0+)
+Size: ${SIZE_BYTES} bytes
+SHA-256: ${SHA256}" \
+            --latest
