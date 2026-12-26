@@ -38,11 +38,10 @@ jobs:
           TAG="gawipro-apk-${{ github.run_number }}-${{ github.run_attempt }}"
           SHA256=$(cut -d' ' -f1 apk-distribution/GawiPro.apk.sha256)
           SIZE_BYTES=$(stat -c%s apk-distribution/GawiPro.apk)
+          NOTES="GawiPro Android APK (com.aistudio.applet.jluphz, v1.0, minSdk 24 / Android 7.0+) | Size: ${SIZE_BYTES} bytes | SHA-256: ${SHA256}"
           gh release create "$TAG" \
             apk-distribution/GawiPro.apk \
             apk-distribution/GawiPro.apk.sha256 \
             --title "GawiPro v1.0 (Android APK)" \
-            --notes "GawiPro Android APK (com.aistudio.applet.jluphz, v1.0, minSdk 24 / Android 7.0+)
-Size: ${SIZE_BYTES} bytes
-SHA-256: ${SHA256}" \
+            --notes "$NOTES" \
             --latest
